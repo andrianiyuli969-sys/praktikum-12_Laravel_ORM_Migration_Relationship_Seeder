@@ -5,10 +5,20 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Product;
 use App\Models\Category;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class ProductController extends Controller
+
+class ProductController extends Controller  implements HasMiddleware
 {
-    // READ: Menampilkan semua produk
+     public static function middleware(): array
+    {
+        // Hanya role admin yang boleh operasi tulis data.
+        // User biasa tetap bisa index dan show.
+        return [
+            new Middleware('role:admin', only: ['create', 'store', 'edit', 'update', 'destroy']),
+        ];
+    }
     public function index()
     {
         $products = Product::with('category')->get();

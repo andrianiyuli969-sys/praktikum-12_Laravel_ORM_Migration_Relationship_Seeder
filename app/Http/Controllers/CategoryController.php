@@ -4,10 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 
-class CategoryController extends Controller
+class CategoryController extends Controller implements HasMiddleware
 {
-    // READ: Menampilkan semua kategori
+     public static function middleware(): array
+    {
+         // Hanya role admin yang boleh operasi tulis data.
+        // User biasa tetap bisa index dan show.
+         return [
+            new Middleware('role:admin', only: ['create', 'store', 'edit', 'update', 'destroy']),
+        ];
+    }
     public function index()
     {
         $categories = Category::all();
